@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Asute Server 2.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  color:#fff;
+}
+
+/* BACKGROUND VIDEO */
+#bgVideo{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:-2;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.6);
+  z-index:-1;
+}
+
+/* PAGE */
+.page{
+  display:none;
+  min-height:100vh;
+  padding:20px;
+}
+
+/* LOGIN */
+#loginPage{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.login-box{
+  background:rgba(0,0,0,.6);
+  padding:25px;
+  border-radius:15px;
+  width:100%;
+  max-width:360px;
+  text-align:center;
+}
+.login-box img{
+  width:120px;
+  height:120px;
+  border-radius:50%;
+  object-fit:cover;
+  margin-bottom:15px;
+}
+.login-box input{
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:8px;
+  margin-bottom:10px;
+}
+.login-box button{
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:8px;
+  background:#ff9800;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:8px;
+}
+
+/* PANEL */
+.panel{
+  background:rgba(0,0,0,.5);
+  padding:20px;
+  border-radius:12px;
+  max-width:600px;
+}
+.logout{
+  margin-top:15px;
+  background:crimson;
+}
+</style>
+</head>
+
+<body>
+
+<!-- VIDEO BACKGROUND -->
+<video id="bgVideo" autoplay muted loop playsinline preload="auto">
+  <source src="bg.mp4" type="video/mp4">
+</video>
+
+<!-- LOGIN -->
+<div id="loginPage" class="page">
+  <div class="login-box">
+    <img src="login.jpg" alt="logo">
+    <h2>Asute Server 2.0</h2>
+
+    <input id="adminKey" type="password" placeholder="Admin Key">
+    <button onclick="loginAdmin()">Login Admin</button>
+
+    <hr style="margin:15px 0;border:.5px solid #555">
+
+    <button onclick="loginGoogle()">Login Google</button>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="adminPage" class="page">
+  <div class="panel">
+    <h2>👑 Admin Panel</h2>
+    <p>Status Server: ONLINE</p>
+    <button>Restart Server</button>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<!-- USER -->
+<div id="userPage" class="page">
+  <div class="panel">
+    <h2>👤 User Dashboard</h2>
+    <p>Akun Aktif</p>
+    <button>Akses Server</button>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup } from
+"https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyBpdyYQYNg6K74EaTj2clmLLRNC14oUTWM",
+  authDomain:"asute-sever-2-0.firebaseapp.com",
+  projectId:"asute-sever-2-0",
+  storageBucket:"asute-sever-2-0.firebasestorage.app",
+  messagingSenderId:"658268647295",
+  appId:"1:658268647295:web:5307de2b022217d8f8f44a"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const provider=new GoogleAuthProvider();
+
+const ADMIN_KEY="ASUTE-ADMIN-2026";
+
+function show(page){
+  loginPage.style.display="none";
+  adminPage.style.display="none";
+  userPage.style.display="none";
+  page.style.display="flex";
+}
+
+window.loginAdmin=()=>{
+  if(adminKey.value===ADMIN_KEY){
+    sessionStorage.setItem("role","admin");
+    show(adminPage);
+  }else alert("Key salah!");
+};
+
+window.loginGoogle=async()=>{
+  try{
+    await signInWithPopup(auth,provider);
+    sessionStorage.setItem("role","user");
+    show(userPage);
+  }catch{alert("Login gagal");}
+};
+
+window.logout=()=>{
+  sessionStorage.clear();
+  location.reload();
+};
+
+const role=sessionStorage.getItem("role");
+if(role==="admin")show(adminPage);
+else if(role==="user")show(userPage);
+else show(loginPage);
+
+/* AUTOPLAY FAILSAFE */
+const video=document.getElementById("bgVideo");
+video.play().catch(()=>{
+  document.addEventListener("click",()=>video.play(),{once:true});
+});
+</script>
+
+</body>
+</html>
